@@ -1,3 +1,21 @@
+export const COMPANION_SCALE_MIN = 0.5;
+export const COMPANION_SCALE_MAX = 2.0;
+export const COMPANION_SCALE_STEP = 0.15;
+export const COMPANION_BASE_SIZE = 176;
+
+export const COMPANION_SIZE_PRESETS = [
+  { label: 'Small', scale: 0.75 },
+  { label: 'Normal', scale: 1.0 },
+  { label: 'Large', scale: 1.4 },
+  { label: 'Giant', scale: 1.75 },
+];
+
+export const clampCompanionScale = (value) => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 1;
+  return Math.round(Math.min(COMPANION_SCALE_MAX, Math.max(COMPANION_SCALE_MIN, num)) * 100) / 100;
+};
+
 export const COMPANIONS = {
   cat1: {
     id: 'cat1',

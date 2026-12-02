@@ -1,12 +1,22 @@
 import React from 'react';
 import { useApp } from '../contexts/AppContext';
-import { COMPANIONS } from '../utils/companionData';
-import { X, Check, Sparkles, MessageCircle } from 'lucide-react';
+import {
+  COMPANIONS,
+  COMPANION_BASE_SIZE,
+  COMPANION_SCALE_MIN,
+  COMPANION_SCALE_MAX,
+  COMPANION_SIZE_PRESETS,
+  clampCompanionScale,
+} from '../utils/companionData';
+import { X, Check, Sparkles, MessageCircle, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 
 export const CompanionModal = ({ isOpen, onClose }) => {
-  const { companion, setActiveCompanion } = useApp();
+  const { companion, setActiveCompanion, setCompanionScale } = useApp();
 
   if (!isOpen) return null;
+
+  const currentScale = clampCompanionScale(companion.scale ?? 1);
+  const currentPx = Math.round(COMPANION_BASE_SIZE * currentScale);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs select-none animate-in fade-in duration-200">
@@ -88,6 +98,68 @@ export const CompanionModal = ({ isOpen, onClose }) => {
               </div>
             );
           })}
+        </div>
+
+        {/* Desktop Companion Size Controls */}
+        <div className="mt-5 p-4 rounded-3xl bg-white border-2 border-[#EFE5D3] shadow-paper">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h4 className="font-serif font-bold text-sm text-[#382819]">
+                Floating Pet Size
+              </h4>
+              <p className="text-[11px] text-[#8A6D4B]">
+                Resize your desktop animal ({currentPx}×{currentPx} px) — you can also scroll or drag its corner!
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-full bg-cottage-lavender-100 text-[#48307D] text-xs font-bold border border-cottage-lavender-200">
+                {Math.round(currentScale * 100)}%
+              </span>
+              {currentScale !== 1 && (
+                <button
+                  onClick={() => setCompanionScale(1)}
+                  className="p-1.5 rounded-full text-[#8A6D4B] hover:text-[#382819] hover:bg-[#FAF7F2] transition-all"
+                  title="Reset to 100%"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 mb-3">
+            <ZoomOut className="w-4 h-4 text-[#8A6D4B] flex-shrink-0" />
+            <input
+              type="range"
+              min={COMPANION_SCALE_MIN}
+              max={COMPANION_SCALE_MAX}
+              step={0.05}
+              value={currentScale}
+              onChange={(e) => setCompanionScale(parseFloat(e.target.value))}
+              aria-label="Floating pet size"
+              className="w-full accent-[#8D6EE2] cursor-pointer"
+            />
+            <ZoomIn className="w-4 h-4 text-[#8A6D4B] flex-shrink-0" />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {COMPANION_SIZE_PRESETS.map((preset) => {
+              const isCurrent = Math.abs(currentScale - preset.scale) < 0.03;
+              return (
+                <button
+                  key={preset.label}
+                  onClick={() => setCompanionScale(preset.scale)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
+                    isCurrent
+                      ? 'bg-cottage-lavender-500 text-white border-cottage-lavender-500 shadow-xs'
+                      : 'bg-[#FAF7F2] text-[#7A543A] border-[#E8DEC8] hover:border-cottage-lavender-300'
+                  }`}
+                >
+                  {preset.label} ({Math.round(preset.scale * 100)}%)
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Footer info note */}

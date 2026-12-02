@@ -14,6 +14,7 @@ const getInitialState = () => ({
     name: 'Mochi',
     customName: 'Mochi',
     threatLevel: 0, // 0 to 4 (increases if tasks are ignored for days!)
+    scale: 1, // 0.5 to 2.0 floating companion scale
     lastTaskCompletedAt: new Date().toISOString(),
   },
   tasks: [],
@@ -248,12 +249,18 @@ class StorageAdapter {
 
   // Companion
   getCompanion() {
-    return this.getData().companion;
+    return { scale: 1, ...this.getData().companion };
   }
 
   updateCompanion(updates) {
     const data = this.getData();
-    data.companion = { ...data.companion, ...updates };
+    const sanitized = { ...updates };
+    if (typeof sanitized.scale === 'number' && Number.isFinite(sanitized.scale)) {
+      sanitized.scale = Math.round(Math.min(2, Math.max(0.5, sanitized.scale)) * 100) / 100;
+    } else if ('scale' in sanitized) {
+      delete sanitized.scale;
+    }
+    data.companion = { scale: 1, ...data.companion, ...sanitized };
     this.save();
     return data.companion;
   }

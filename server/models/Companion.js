@@ -14,6 +14,7 @@ const CompanionSchema = new mongoose.Schema({
   name: { type: String, default: 'Mochi' },
   customName: { type: String, default: 'Mochi' },
   threatLevel: { type: Number, default: 0 },
+  scale: { type: Number, default: 1, min: 0.5, max: 2 },
   lastTaskCompletedAt: { type: Date, default: Date.now },
 });
 

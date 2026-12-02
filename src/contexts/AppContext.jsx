@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
+import { clampCompanionScale } from '../utils/companionData';
 
 const AppContext = createContext();
 
@@ -72,8 +73,10 @@ export const AppProvider = ({ children }) => {
     mood: 'happy',
     name: 'Mochi',
     threatLevel: 0,
+    scale: 1,
     lastTaskCompletedAt: new Date().toISOString(),
   });
+  const scalePersistTimerRef = useRef(null);
   const [progress, setProgress] = useState({
     xp: 280,
     level: 3,
@@ -139,6 +142,9 @@ export const AppProvider = ({ children }) => {
         }
         if (data.mood) {
           setCompanion((prev) => ({ ...prev, mood: data.mood }));
+        }
+        if (typeof data.scale === 'number') {
+          setCompanion((prev) => ({ ...prev, scale: clampCompanionScale(data.scale) }));
         }
         if (data.tasks) setTasks(data.tasks);
         if (data.progress) setProgress(data.progress);
@@ -385,6 +391,24 @@ export const AppProvider = ({ children }) => {
     }
   };
 
+  const setCompanionScale = (scale) => {
+    const clamped = clampCompanionScale(scale);
+    setCompanion((prev) => ({ ...prev, scale: clamped }));
+    if (window.electronAPI?.setCompanionScale) {
+      window.electronAPI.setCompanionScale(clamped);
+    } else {
+      broadcastChange({ scale: clamped });
+    }
+    if (scalePersistTimerRef.current) clearTimeout(scalePersistTimerRef.current);
+    scalePersistTimerRef.current = setTimeout(() => {
+      fetch(`${API_BASE}/companion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scale: clamped }),
+      }).catch((err) => console.error('Failed to set companion scale:', err));
+    }, 150);
+  };
+
   // ================= STUDY ACTIONS =================
   const recordStudySession = async (hours, category) => {
     playCozyChime('success');
@@ -451,6 +475,7 @@ export const AppProvider = ({ children }) => {
         saveScratchpadText,
         setActiveCompanion,
         setCompanionMood,
+        setCompanionScale,
         recordStudySession,
         toggleGardenMode,
         playCozyChime,

@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   toggleCompanion: (show) => ipcRenderer.send('companion:toggle', show),
   setCompanionMood: (mood) => ipcRenderer.send('companion:set-mood', mood),
   setCompanionCharacter: (charId) => ipcRenderer.send('companion:set-character', charId),
+  setCompanionScale: (scale) => ipcRenderer.send('companion:set-scale', scale),
   isCompanionVisible: () => ipcRenderer.invoke('companion:is-visible'),
 
   // Desktop notifications

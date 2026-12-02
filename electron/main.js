@@ -11,6 +11,60 @@ const distPath = path.join(__dirname, '../dist/index.html');
 const hasDist = fs.existsSync(distPath);
 const isDev = process.argv.includes('--dev') || (!hasDist && process.env.NODE_ENV !== 'production');
 const VITE_DEV_SERVER_URL = 'http://localhost:5173';
+const STORE_PATH = path.join(__dirname, '../server/data/store.json');
+
+const COMPANION_MIN_SCALE = 0.5;
+const COMPANION_MAX_SCALE = 2.0;
+
+function clampCompanionScale(scale) {
+  const num = Number(scale);
+  if (!Number.isFinite(num)) return 1;
+  return Math.round(Math.min(COMPANION_MAX_SCALE, Math.max(COMPANION_MIN_SCALE, num)) * 100) / 100;
+}
+
+function getCompanionWindowDimensions(scale = 1) {
+  const clamped = clampCompanionScale(scale);
+  const spriteSize = Math.round(176 * clamped);
+  return {
+    scale: clamped,
+    width: Math.max(260, spriteSize + 144),
+    height: spriteSize + 204,
+  };
+}
+
+function getSavedCompanionScale() {
+  try {
+    if (fs.existsSync(STORE_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(STORE_PATH, 'utf-8'));
+      if (parsed?.companion?.scale !== undefined) {
+        return clampCompanionScale(parsed.companion.scale);
+      }
+    }
+  } catch (err) {
+    // Fallback to default scale
+  }
+  return 1;
+}
+
+function resizeCompanionWindow(scale) {
+  if (!companionWindow || companionWindow.isDestroyed()) return;
+  const { width: newWidth, height: newHeight } = getCompanionWindowDimensions(scale);
+  const bounds = companionWindow.getBounds();
+  if (bounds.width === newWidth && bounds.height === newHeight) return;
+
+  // Keep bottom-center anchored so the pet stays planted while resizing
+  let newX = bounds.x + Math.round((bounds.width - newWidth) / 2);
+  let newY = bounds.y + (bounds.height - newHeight);
+
+  const display = screen.getDisplayMatching(bounds);
+  const workArea = display.workArea;
+  newX = Math.max(workArea.x, Math.min(workArea.x + workArea.width - newWidth, newX));
+  newY = Math.max(workArea.y, Math.min(workArea.y + workArea.height - newHeight, newY));
+
+  companionWindow.setResizable(true);
+  companionWindow.setBounds({ x: newX, y: newY, width: newWidth, height: newHeight });
+  companionWindow.setResizable(false);
+}
 
 function createDashboardWindow() {
   dashboardWindow = new BrowserWindow({
@@ -64,8 +118,7 @@ function createCompanionWindow() {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width: screenWidth, height: screenHeight } = primaryDisplay.workAreaSize;
 
-  const winWidth = 320;
-  const winHeight = 380;
+  const { width: winWidth, height: winHeight } = getCompanionWindowDimensions(getSavedCompanionScale());
 
   companionWindow = new BrowserWindow({
     width: winWidth,
@@ -172,6 +225,39 @@ function createTray() {
         },
       ],
     },
+    {
+      label: 'Companion Size',
+      submenu: [
+        {
+          label: 'Small (75%)',
+          click: () => {
+            resizeCompanionWindow(0.75);
+            broadcastStateUpdate({ scale: 0.75 });
+          },
+        },
+        {
+          label: 'Normal (100%)',
+          click: () => {
+            resizeCompanionWindow(1);
+            broadcastStateUpdate({ scale: 1 });
+          },
+        },
+        {
+          label: 'Large (140%)',
+          click: () => {
+            resizeCompanionWindow(1.4);
+            broadcastStateUpdate({ scale: 1.4 });
+          },
+        },
+        {
+          label: 'Giant (175%)',
+          click: () => {
+            resizeCompanionWindow(1.75);
+            broadcastStateUpdate({ scale: 1.75 });
+          },
+        },
+      ],
+    },
     { type: 'separator' },
     {
       label: 'Quit Purrfect',
@@ -260,7 +346,16 @@ ipcMain.on('companion:set-character', (event, characterId) => {
   broadcastStateUpdate({ activeCompanion: characterId });
 });
 
+ipcMain.on('companion:set-scale', (event, scale) => {
+  const clamped = clampCompanionScale(scale);
+  resizeCompanionWindow(clamped);
+  broadcastStateUpdate({ scale: clamped });
+});
+
 ipcMain.on('state:update', (event, data) => {
+  if (data && typeof data.scale === 'number') {
+    resizeCompanionWindow(data.scale);
+  }
   broadcastStateUpdate(data);
 });
 

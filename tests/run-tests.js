@@ -1,6 +1,11 @@
 import assert from 'assert';
 import { storageAdapter } from '../server/config/storageAdapter.js';
-import { COMPANIONS } from '../src/utils/companionData.js';
+import {
+  COMPANIONS,
+  COMPANION_SCALE_MIN,
+  COMPANION_SCALE_MAX,
+  clampCompanionScale,
+} from '../src/utils/companionData.js';
 
 console.log('🌸 [Purrfect Test Suite] Starting unit and persistence tests...\n');
 
@@ -120,6 +125,27 @@ test('Logging study hours updates progress & XP correctly', () => {
   const afterProg = storageAdapter.getProgress();
   assert.strictEqual(afterProg.studyHoursToday, beforeHours + 1.0);
   assert(afterProg.xp >= beforeXP + 30, 'Study session must award proportional XP');
+});
+
+// 7. Companion Resize & Scale Clamping Persistence
+test('Companion scale clamps to valid range and persists in storage', () => {
+  assert.strictEqual(clampCompanionScale(0.1), COMPANION_SCALE_MIN);
+  assert.strictEqual(clampCompanionScale(5.0), COMPANION_SCALE_MAX);
+  assert.strictEqual(clampCompanionScale('invalid'), 1);
+  assert.strictEqual(clampCompanionScale(1.4), 1.4);
+
+  const previousScale = storageAdapter.getCompanion().scale ?? 1;
+  const enlarged = storageAdapter.updateCompanion({ scale: 1.65 });
+  assert.strictEqual(enlarged.scale, 1.65);
+
+  const clampedHigh = storageAdapter.updateCompanion({ scale: 4.5 });
+  assert.strictEqual(clampedHigh.scale, COMPANION_SCALE_MAX);
+
+  const clampedLow = storageAdapter.updateCompanion({ scale: 0.2 });
+  assert.strictEqual(clampedLow.scale, COMPANION_SCALE_MIN);
+
+  // Restore original scale
+  storageAdapter.updateCompanion({ scale: previousScale });
 });
 
 console.log(`\n========================================`);

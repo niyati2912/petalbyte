@@ -1,8 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('companionAPI', {
-  // Move companion window on drag
+  // Move or resize companion window
   moveWindow: (deltaX, deltaY) => ipcRenderer.send('companion:move', { deltaX, deltaY }),
+  setScale: (scale) => ipcRenderer.send('companion:set-scale', scale),
   closeCompanion: () => ipcRenderer.send('companion:toggle', false),
   openDashboard: () => ipcRenderer.send('dashboard:show'),
 
