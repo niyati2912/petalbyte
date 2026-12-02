@@ -16,6 +16,7 @@ export const FloatingCompanionApp = () => {
   const [threatLevel, setThreatLevel] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [showHearts, setShowHearts] = useState(false);
+  const [showMessage, setShowMessage] = useState(false);
   const [tasksCount, setTasksCount] = useState(0);
   const [scale, setScale] = useState(1);
   const [isResizing, setIsResizing] = useState(false);
@@ -23,10 +24,13 @@ export const FloatingCompanionApp = () => {
 
   // Dragging & resizing refs
   const isDraggingRef = useRef(false);
+  const didDragRef = useRef(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
   const scaleRef = useRef(1);
   const persistTimerRef = useRef(null);
   const badgeTimerRef = useRef(null);
+  const messageTimerRef = useRef(null);
+  const heartsTimerRef = useRef(null);
 
   const persistScale = (nextScale, immediate = false) => {
     if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
@@ -113,15 +117,9 @@ export const FloatingCompanionApp = () => {
     return () => {
       if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
       if (badgeTimerRef.current) clearTimeout(badgeTimerRef.current);
+      if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+      if (heartsTimerRef.current) clearTimeout(heartsTimerRef.current);
     };
-  }, []);
-
-  // Cycle quotes periodically
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setQuoteIndex((prev) => prev + 1);
-    }, 12000);
-    return () => clearInterval(timer);
   }, []);
 
   // Determine current active companion artwork & quote
@@ -140,12 +138,16 @@ export const FloatingCompanionApp = () => {
     // Only drag on left click and not on control buttons or resize handle
     if (e.button !== 0 || e.target.closest('button') || e.target.closest('[data-resize-handle="true"]')) return;
     isDraggingRef.current = true;
+    didDragRef.current = false;
     dragStartRef.current = { x: e.screenX, y: e.screenY };
 
     const handleMouseMove = (moveEvent) => {
       if (!isDraggingRef.current) return;
       const deltaX = moveEvent.screenX - dragStartRef.current.x;
       const deltaY = moveEvent.screenY - dragStartRef.current.y;
+      if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
+        didDragRef.current = true;
+      }
       dragStartRef.current = { x: moveEvent.screenX, y: moveEvent.screenY };
 
       if (window.companionAPI?.moveWindow) {
@@ -196,10 +198,25 @@ export const FloatingCompanionApp = () => {
     applyScale(scaleRef.current + step, { persist: true, immediate: false });
   };
 
-  const handlePet = () => {
+  const handlePet = (e) => {
+    if (e && didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
     setShowHearts(true);
+    if (heartsTimerRef.current) clearTimeout(heartsTimerRef.current);
+    heartsTimerRef.current = setTimeout(() => setShowHearts(false), 2000);
+
     setQuoteIndex((prev) => prev + 1);
-    setTimeout(() => setShowHearts(false), 2000);
+    setShowMessage(true);
+    if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+    messageTimerRef.current = setTimeout(() => setShowMessage(false), 6000);
+  };
+
+  const dismissMessage = (e) => {
+    e.stopPropagation();
+    if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+    setShowMessage(false);
   };
 
   const cycleCompanion = () => {
@@ -233,35 +250,45 @@ export const FloatingCompanionApp = () => {
         </div>
       )}
 
-      {/* Speech Bubble */}
-      <div className="relative mb-3 max-w-[300px] w-full">
-        <div
-          className={`px-4 py-2.5 rounded-2xl border shadow-xl backdrop-blur-md transition-all duration-300 relative ${
-            threatLevel >= 3
-              ? 'bg-gradient-to-r from-red-50 to-amber-50 border-red-300 text-red-900 font-bold'
-              : 'bg-white/95 border-cottage-lavender-200 text-[#48307D]'
-          }`}
-        >
-          {/* Urgent Badge if duck with knife */}
-          {threatLevel >= 3 && (
-            <div className="text-[10px] uppercase font-mono tracking-wider text-red-600 mb-0.5 flex items-center gap-1">
-              <span>⚠️</span>
-              <span>ACCOUNTABILITY ENFORCEMENT</span>
-            </div>
-          )}
-
-          <p className="text-xs leading-snug font-medium">
-            {currentQuote}
-          </p>
-
-          {/* Speech Bubble Arrow pointing down to character */}
+      {/* Speech Bubble (shown only when clicked, auto-hides after 6s) */}
+      {showMessage && (
+        <div className="relative mb-4 max-w-[300px] w-full">
           <div
-            className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rotate-45 border-b border-r ${
-              threatLevel >= 3 ? 'bg-amber-50 border-red-300' : 'bg-white border-cottage-lavender-200'
+            className={`px-4 py-2.5 pr-7 rounded-2xl border shadow-xl backdrop-blur-md transition-all duration-300 relative ${
+              threatLevel >= 3
+                ? 'bg-gradient-to-r from-red-50 to-amber-50 border-red-300 text-red-900 font-bold'
+                : 'bg-white/95 border-cottage-lavender-200 text-[#48307D]'
             }`}
-          />
+          >
+            <button
+              onClick={dismissMessage}
+              className="absolute top-1.5 right-1.5 p-0.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-black/5 transition-colors"
+              title="Close message"
+            >
+              <X className="w-3 h-3" />
+            </button>
+
+            {/* Urgent Badge if duck with knife */}
+            {threatLevel >= 3 && (
+              <div className="text-[10px] uppercase font-mono tracking-wider text-red-600 mb-0.5 flex items-center gap-1">
+                <span>⚠️</span>
+                <span>ACCOUNTABILITY ENFORCEMENT</span>
+              </div>
+            )}
+
+            <p className="text-xs leading-snug font-medium">
+              {currentQuote}
+            </p>
+
+            {/* Speech Bubble Arrow pointing down to character */}
+            <div
+              className={`absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rotate-45 border-b border-r ${
+                threatLevel >= 3 ? 'bg-amber-50 border-red-300' : 'bg-white border-cottage-lavender-200'
+              }`}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Character Image & Hover Controls */}
       <div className="relative group flex flex-col items-center">
