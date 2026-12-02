@@ -1,127 +1,194 @@
-# 🌸 Purrfect • Cottagecore Desktop Productivity Companion
 
-> A whimsical, cottagecore-inspired Windows desktop productivity application built with **Electron**, **React**, and **Express**. Purrfect pairs a full-featured study & task dashboard with an always-on-top, draggable, **resizable** floating desktop animal companion and an evolving cottage garden sanctuary.
 
----
+# Petalbyte
 
-## 🐾 The Four Animal Companions
+### A cozy desktop companion for focused, gentle productivity
 
-Purrfect features four distinct desktop companions defined in [`src/utils/companionData.js`](src/utils/companionData.js):
+Petalbyte is a cottagecore-inspired Windows desktop productivity application built with Electron, React, and Express. It brings together a study dashboard, an always-on-top desktop companion, and a small garden that grows alongside your progress.
 
-| ID | Name | Title | Personality & Role |
-| --- | --- | --- | --- |
-| `cat1` | **Mochi** | The Ecstatic Cottage Cat | Expressive cream cat with a wide-open screaming mouth for loud cottagecore cheerleading. |
-| `bananacat` | **Peel** | The Banana Cottage Cat | Sweet, determined cat snugly tucked inside a ripe yellow banana suit. |
-| `capybara` | **Barnaby** | The Zen Pixel Capybara | Grounded brown pixel-art capybara focused on calm, steady progress (rendered with crisp `pixelated` scaling). |
-| `duck` | **Sir Quacks-a-Lot** | The Enforcer Chick (With Knife) | Cute yellow chick holding a kitchen knife that takes over with urgent accountability quotes when 3+ tasks are pending (`threatLevel >= 3`). |
+Use Petalbyte to organize daily tasks, work toward long-term goals, manage notes, and track study sessions—all with a companion nearby to keep you company.
 
----
+## Screenshots
 
-## ✨ Features
+### Dashboard
 
-### 1. Dual-Window Electron Architecture & System Tray
-- **Window A — Main Dashboard**: Full workspace (`1240×840`, min `960×660`) housing tasks, long-term goals, sticky notes, the cottage garden, and the Pomodoro study timer.
-- **Window B — Floating Desktop Companion**: Frameless, transparent, always-on-top pet window (`electron/main.js`) that floats above VS Code, browsers, and terminals.
-  - Drag anywhere on your screen with the mouse.
-  - Hover over the pet to reveal the mini toolbar: **Pet** (heart animation + quote cycle), **Switch Companion**, **Zoom Out / Reset % / Zoom In**, **Open Dashboard**, and **Hide Companion**.
-- **System Tray Integration**: Quick actions to show the dashboard, toggle the floating pet, switch active companions, or change companion size directly from the Windows tray.
+![alt text](image.png)
 
-### 2. Resizable Pixel Animal & Companion Window
-Scale your floating companion smoothly from **50% to 200%** (`88×88 px` to `352×352 px` around the `176×176 px` base sprite):
-- **Corner Drag Handle**: Hover over the floating pet and drag the bottom-right resize grip (`MoveDiagonal2`) to resize in real time.
-- **Mouse Wheel**: Scroll up or down while hovering over the animal to adjust size in `8%` increments.
-- **Hover Toolbar Controls**: Click `-` / `+` (`15%` steps) or click the percentage badge to reset to `100%`.
-- **Dashboard Size Slider & Presets**: Open the companion modal from the header to adjust the slider (`50%`–`200%`) or choose a preset (**Small 75%**, **Normal 100%**, **Large 140%**, **Giant 175%**).
-- **Tray Submenu**: Switch sizes directly from the **Companion Size** menu in the system tray.
-- **Smart Window Anchoring & Persistence**: The transparent Electron window automatically resizes its bounds while keeping its bottom-center anchored and clamped inside the active display's work area, and persists `companion.scale` across restarts.
+### Companion selection
 
-### 3. Today's Tasks & Gamification
-- **Live Date & Clock**: Real-time date and clock in the dashboard header.
-- **Categories**: `DSA`, `SQL`, `MongoDB`, `Operating Systems`, `Java`, `Game Development`, `AI/ML`, `Open Source`, and `Personal`.
-- **Priorities & Filters**: `Low`, `Medium`, `High`, and `Urgent` priority badges with category and completion status filters (`all`, `pending`, `completed`).
-- **Celebration & XP**: Completing a task awards **+50 XP**, updates your level (`Math.floor(xp / 100) + 1`), fires pastel `canvas-confetti`, plays a procedural Web Audio chime, and temporarily puts your companion into `celebration` mood.
+![alt text](image-1.png)
 
-### 4. Long-Term Aspirations
-- Track multi-step career and study goals with target dates, categories, notes, interactive milestone checkpoints, and automatic percentage progress calculation.
+## The Four Cottage Companions
 
-### 5. Pastel Sticky Notes & Quick Desk Scratchpad
-- **Sticky Notes Board**: Create, edit, pin (pinned notes sort first), and delete notes in six pastel themes (`Lavender`, `Blush`, `Cream`, `Sage`, `Butter`, `Peach`) with washi-tape accents.
-- **Quick Desk Scratchpad**: Auto-saving scratchpad area for quick ideas, snippets, and reminders.
+Petalbyte includes four distinct companions, each with its own artwork, personality, and quotes.
 
-### 6. The Living Cottage Garden
-- **Atmospheric Modes**: Toggle between **Sunny Meadow** and **Cozy Rain** modes in the header or garden view.
-- **Unlockable Flora & Curios**:
-  - **White Daisies** (`Level 1`)
-  - **Sunbeam Butterflies** (`Level 2`)
-  - **Fragrant Lavender** (`Level 2`)
-  - **Night Fireflies** (`3-Day Streak`)
-  - **Mossy Birdbath** (`Level 3`)
-  - **Wild Rose Trellis** (`Level 5`)
+| Companion | Title | Personality |
+|---|---|---|
+| **Mochi** | The Ecstatic Cottage Cat | An expressive cream-coloured cat with a wide-open mouth, bringing joyful and loud encouragement. |
+| **Peel** | The Banana Cottage Cat | A sweet, determined cat tucked inside a ripe yellow banana suit. |
+| **Barnaby** | The Zen Pixel Capybara | A grounded pixel-art capybara focused on calm, steady progress. |
+| **Sir Quacks-a-Lot** | The Enforcer Chick (With Knife) | A yellow chick holding a kitchen knife who delivers urgent accountability quotes when several tasks are pending. |
 
-### 7. Study Session Timer (Pomodoro)
-- Preset blocks for **25m Focus**, **50m Deep**, and **5m Tea Break** tied to your study category.
-- Completing a focus block logs today's and total study hours, awards proportional XP (`Math.round(hours * 30)`), and increments category study counts.
+## Features
 
-### 8. Dual Persistence Architecture
-- **Zero-Config Local Storage**: Works offline out of the box using `server/data/store.json` via `server/config/storageAdapter.js`.
-- **Optional MongoDB Atlas**: Configure `MONGODB_URI` in `.env` to connect to MongoDB Atlas via Mongoose (`server/models/*`), automatically falling back to local file storage if unreachable or omitted.
+### Desktop companion
 
----
+- A separate, transparent, always-on-top companion window
+- Drag the companion around the desktop
+- Resize the companion from 50% to 200%
+- Switch companions from the dashboard or system tray
+- Pet interactions, mood changes, and companion quotes
+- Open the dashboard, hide the companion, or adjust its size from the companion controls
 
-## 🛠️ Tech Stack
+### Daily tasks and progress
 
-- **Desktop Shell**: Electron 34 (`electron/main.js`, context-isolated preload scripts)
-- **Frontend**: React 18, Vite 6, Tailwind CSS 3, Framer Motion, Lucide Icons, Canvas Confetti
-- **Audio**: Web Audio API procedural synthesis (`playCozyChime` for `pop`, `success`, and `knife` sound effects)
-- **Backend**: Node.js, Express 4, CORS, Dotenv
-- **Database**: Local JSON adapter (`server/data/store.json`) + optional Mongoose 8 (MongoDB Atlas)
+- Create, complete, and delete tasks
+- Organize tasks by category and priority
+- Filter tasks by category and completion status
+- Earn experience points for completing tasks
+- Track your level and daily completion rate
 
----
+### Long-term goals
 
-## 📁 Project Structure
+- Create goals with target dates, categories, and notes
+- Break goals into milestones and checkpoints
+- Track progress as milestones are completed
+
+### Sticky notes and scratchpad
+
+- Create, edit, pin, and delete sticky notes
+- Choose from six pastel note themes
+- Use the scratchpad for quick thoughts, snippets, and reminders
+
+### Cottage garden
+
+- Switch between Sunny Meadow and Cozy Rain modes
+- Unlock plants and decorations as you progress
+- Build a small garden sanctuary through task and study progress
+
+### Study timer
+
+- Focus, deep-work, and tea-break timer presets
+- Associate study sessions with a category
+- Log study time and earn experience points for completed focus sessions
+
+### Data persistence
+
+- Local JSON storage for offline use
+- Optional MongoDB Atlas connection
+- Express API for tasks, goals, notes, companion settings, progress, study sessions, and garden data
+
+## How Petalbyte works
+
+Petalbyte is organized into three main parts:
+
+1. **Electron** manages the desktop windows, system tray, and communication between the desktop app and its interface.
+2. **React** renders the dashboard and floating companion. Shared application state connects tasks, goals, notes, study sessions, and companion settings.
+3. **Express** provides the API used by the frontend. Data is stored locally by default, with optional MongoDB Atlas support.
+
+```mermaid
+flowchart TD
+    A[User interacts with Petalbyte] --> B[Electron desktop application]
+    B --> C[React dashboard]
+    B --> D[Floating companion window]
+    C --> E[Shared application state]
+    D --> E
+    E --> F[Express API]
+    F --> G[Local JSON storage]
+    F --> H[MongoDB Atlas - optional]
+    E --> I[Tasks, goals, notes, study progress, garden]
+    I --> J[XP and companion updates]
+```
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| Desktop application | Electron 34 |
+| Frontend | React 18, Vite 6, Tailwind CSS 3 |
+| UI and animation | Framer Motion, Lucide React |
+| Backend | Node.js, Express 4 |
+| Persistence | Local JSON storage, optional MongoDB Atlas with Mongoose |
+| Audio and effects | Web Audio API, Canvas Confetti |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18 or later
+- npm
+- Windows, or a desktop environment supported by Electron
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/niyati2912/petalbyte.git
+cd petalbyte
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Run the application
+
+```bash
+npm run dev
+```
+
+This starts the Express API, Vite development server, and Electron application.
+
+## Available scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the backend, frontend development server, and Electron windows |
+| `npm run server` | Starts only the Express API |
+| `npm run vite` | Starts only the Vite development server |
+| `npm run electron` | Launches Electron |
+| `npm run build` | Builds the frontend |
+| `npm run preview` | Previews the production frontend build |
+| `npm test` | Runs the project test suite |
+
+## API overview
+
+The Express API is served under `/api`, by default at `http://localhost:5000/api`.
+
+| Resource | Endpoints |
+|---|---|
+| Health | `GET /api/health` |
+| Tasks | `GET`, `POST` `/api/tasks`; `PUT`, `DELETE` `/api/tasks/:id` |
+| Goals | `GET`, `POST` `/api/goals`; `PUT`, `DELETE` `/api/goals/:id` |
+| Notes | `GET`, `POST` `/api/notes`; `PUT`, `DELETE` `/api/notes/:id` |
+| Scratchpad | `GET`, `POST` `/api/scratchpad` |
+| Companion | `GET`, `POST` `/api/companion` |
+| Progress and study | `GET`, `POST` `/api/progress`; `POST` `/api/progress/study` |
+| Garden | `GET`, `POST` `/api/garden` |
+
+## Project structure
 
 ```text
-Purrfect/
-├── electron/
-│   ├── main.js                 # Dual BrowserWindow lifecycle, tray menu, & IPC handlers
-│   ├── preload-companion.js    # Context-isolated bridge for FloatingCompanionApp
-│   └── preload-dashboard.js    # Context-isolated bridge for MainDashboard
+petalbyte/
+├── electron/          # Electron main process and preload scripts
 ├── public/
-│   └── assets/
-│       ├── animals/            # Companion artwork (cat1, bananacat, capybara, duck)
-│       ├── icon.png
-│       └── tray-icon.png
+│   └── assets/        # Companion artwork and application icons
 ├── server/
-│   ├── index.js                # Express server & optional MongoDB Atlas connection
-│   ├── config/
-│   │   └── storageAdapter.js   # Local JSON persistence adapter (server/data/store.json)
-│   ├── data/
-│   │   └── store.json          # Runtime local data store
-│   ├── models/                 # Mongoose schemas (Companion, Garden, Goal, Progress, StickyNote, Task)
-│   └── routes/
-│       └── api.js              # REST endpoints mounted at /api
+│   ├── config/        # Storage adapter
+│   ├── data/          # Local runtime data
+│   ├── models/        # Mongoose models
+│   ├── routes/        # Express API routes
+│   └── index.js       # Backend entry point
 ├── src/
-│   ├── main.jsx                # Routes between MainDashboard and FloatingCompanionApp (?window=companion)
-│   ├── components/
-│   │   ├── CompanionModal.jsx  # Companion selector + size slider & presets
-│   │   ├── CottageGarden.jsx   # Sunny/rainy living meadow & unlockables
-│   │   ├── FloatingCompanionApp.jsx # Always-on-top draggable & resizable desktop pet
-│   │   ├── Header.jsx          # Clock, navigation tabs, XP/streak, weather & pet toggles
-│   │   ├── LongTermGoals.jsx   # Milestones, checkpoints, & progress bars
-│   │   ├── StickyNotesBoard.jsx# Pastel sticky notes & auto-saving scratchpad
-│   │   ├── StudyTimer.jsx      # Pomodoro focus/break timer
-│   │   └── TodayTasks.jsx      # Task CRUD, categories, priorities, & filters
-│   ├── contexts/
-│   │   └── AppContext.jsx      # Shared state, API sync, IPC broadcasts, & cozy chimes
-│   ├── pages/
-│   │   └── MainDashboard.jsx   # Main dashboard layout
-│   ├── styles/
-│   │   └── index.css           # Tailwind setup, gingham/paper textures, & cottage animations
-│   └── utils/
-│       └── companionData.js    # Companion definitions, quotes, & scale helpers
-├── tests/
-│   └── run-tests.js            # Unit & persistence test suite
+│   ├── components/    # Dashboard, companion, garden, notes, timer, and tasks
+│   ├── contexts/      # Shared application state
+│   ├── pages/         # Dashboard pages
+│   ├── styles/        # Application styles
+│   └── utils/         # Companion data and helpers
+├── tests/             # Tests
 ├── docs/
+│   ├── images/        # README screenshots
 │   ├── ARCHITECTURE.md
 │   ├── ATTRIBUTIONS.md
 │   └── ROADMAP.md
@@ -130,77 +197,20 @@ Purrfect/
 └── vite.config.js
 ```
 
----
+## Roadmap
 
-## 🚀 Getting Started
+Potential future improvements:
 
-### Prerequisites
-- **Node.js** (v18+ recommended) and **npm**
-- **Windows** (or desktop environment supported by Electron for transparent always-on-top windows)
+- Export study statistics to Markdown or CSV
+- Add global keyboard shortcuts for quickly creating tasks
+- Add optional companion accessories
+- Explore optional cloud synchronization
 
-### 1. Install Dependencies
-```bash
-npm install
-```
+## Asset credits
 
-### 2. Optional Environment Configuration
-Copy `.env.example` to `.env` if you want to customize the server port or connect MongoDB Atlas:
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=
-JWT_SECRET=cottagecore_lavender_dream_secret_2026
-```
-Leave `MONGODB_URI` empty to run in offline local JSON storage mode (`server/data/store.json`).
+The companion artwork and other visual assets should be credited in [`docs/ATTRIBUTIONS.md`](docs/ATTRIBUTIONS.md). Check the asset licences and permissions before redistributing them.
 
-### 3. Launch in Development Mode
-```bash
-npm run dev
-```
-This starts concurrently:
-1. Express API backend on `http://localhost:5000`
-2. Vite dev server on `http://localhost:5173` (with `/api` proxied to `:5000`)
-3. Electron app (`electron . --dev`) opening both the Dashboard and Floating Companion windows
+## License
 
-### 4. Available Scripts
+This project is licensed under the MIT License.
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Starts Express server, Vite dev server, and Electron windows together |
-| `npm run server` | Starts only the Express API server (`node server/index.js`) |
-| `npm run vite` | Starts only the Vite frontend dev server on port `5173` |
-| `npm run electron` | Launches Electron against built `dist/index.html` (falls back to dev if `dist/` is missing) |
-| `npm run build` | Builds the React frontend into `dist/` via Vite |
-| `npm run preview` | Previews the built Vite bundle |
-| `npm test` | Runs the unit & persistence suite (`node tests/run-tests.js`) |
-
----
-
-## 🔌 REST API Endpoints
-
-All endpoints are served under `/api` (`http://localhost:5000/api` by default):
-
-| Resource | Endpoints |
-| --- | --- |
-| **Health** | `GET /api/health` |
-| **Tasks** | `GET /api/tasks`, `POST /api/tasks`, `PUT /api/tasks/:id`, `DELETE /api/tasks/:id` |
-| **Goals** | `GET /api/goals`, `POST /api/goals`, `PUT /api/goals/:id`, `DELETE /api/goals/:id` |
-| **Sticky Notes** | `GET /api/notes`, `POST /api/notes`, `PUT /api/notes/:id`, `DELETE /api/notes/:id` |
-| **Scratchpad** | `GET /api/scratchpad`, `POST /api/scratchpad` |
-| **Companion** | `GET /api/companion`, `POST /api/companion` (supports `activeCompanion`, `mood`, `threatLevel`, `scale`, etc.) |
-| **Progress & Study** | `GET /api/progress`, `POST /api/progress`, `POST /api/progress/study` |
-| **Garden** | `GET /api/garden`, `POST /api/garden` |
-
----
-
-## 📚 Additional Documentation
-
-- [Architecture Notes](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Attributions](docs/ATTRIBUTIONS.md)
-
----
-
-## 📄 License
-
-MIT
